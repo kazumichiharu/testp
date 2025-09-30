@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Special Someone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+        
+        .dancing-script { font-family: 'Dancing Script', cursive; }
+        .poppins { font-family: 'Poppins', sans-serif; }
+        
+        .heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 20px;
+            animation: fall linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .slide-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+        
+        .slide {
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s ease-in-out;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+        
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .message-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(240,248,255,0.8));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .message-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .romantic-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+        }
+        
+        .romantic-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+            opacity: 0.3;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="romantic-bg min-h-screen">
+    <!-- Page 1: Secret Code Entry -->
+    <div id="page1" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white/20 backdrop-blur-lg rounded-3xl p-8 max-w-md w-full text-center border border-white/30 shadow-2xl">
+            <div class="mb-8">
+                <h1 class="dancing-script text-4xl font-bold text-white mb-4">💕 For My Love 💕</h1>
+                <p class="poppins text-white/90 text-lg">Enter the secret code to continue</p>
+            </div>
+            
+            <div class="space-y-6">
+                <input 
+                    type="password" 
+                    id="secretCode" 
+                    placeholder="Secret Code"
+                    class="w-full px-6 py-4 rounded-2xl bg-white/90 text-gray-800 text-center text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-pink-300 transition-all"
+                >
+                <button 
+                    onclick="checkCode()"
+                    class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white py-4 rounded-2xl text-xl font-semibold hover:from-pink-600 hover:to-rose-600 transform hover:scale-105 transition-all duration-300 shadow-lg"
+                >
+                    Enter 💖
+                </button>
+            </div>
+            
+            <div id="errorMsg" class="mt-4 text-red-300 hidden poppins">
+                Wrong code, try again! 💔
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: Loading with Hearts -->
+    <div id="page2" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="text-center">
+            <h2 class="dancing-script text-5xl font-bold text-white mb-8">Please wait... 💕</h2>
+            <div class="animate-spin rounded-full h-16 w-16 border-4 border-white border-t-pink-500 mx-auto"></div>
+        </div>
+        <div class="floating-hearts" id="heartsContainer"></div>
+    </div>
+
+    <!-- Page 3: Photos and Messages -->
+    <div id="page3" class="min-h-screen hidden bg-gray-50">
+        <!-- Professional Navigation Header -->
+        <nav class="bg-white shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <!-- Logo/Brand -->
+                    <div class="flex items-center">
+                        <div class="dancing-script text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                            LoveStory
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation Menu -->
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-8">
+                            <a href="#home" class="text-gray-900 hover:text-pink-600 px-3 py-2 text-sm font-medium transition-colors">Home</a>
+                            <a href="#gallery" class="text-gray-500 hover:text-pink-600 px-3 py-2 text-sm font-medium transition-colors">Gallery</a>
+                            <a href="#messages" class="text-gray-500 hover:text-pink-600 px-3 py-2 text-sm font-medium transition-colors">Messages</a>
+                            <a href="#about" class="text-gray-500 hover:text-pink-600 px-3 py-2 text-sm font-medium transition-colors">About</a>
+                            <a href="#contact" class="text-gray-500 hover:text-pink-600 px-3 py-2 text-sm font-medium transition-colors">Contact</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile menu button -->
+                    <div class="md:hidden">
+                        <button class="text-gray-500 hover:text-gray-900 focus:outline-none">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="relative bg-gradient-to-br from-pink-50 via-white to-purple-50 py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h1 class="dancing-script text-6xl md:text-7xl font-bold bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 bg-clip-text text-transparent mb-6">
+                        Our Beautiful Journey
+                    </h1>
+                    <p class="poppins text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                        Every moment with you is a treasure, every memory a precious gift that fills my heart with endless joy and love.
+                    </p>
+                    <div class="mt-8 flex justify-center space-x-4">
+                        <div class="w-2 h-2 bg-pink-400 rounded-full animate-pulse"></div>
+                        <div class="w-2 h-2 bg-purple-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                        <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Decorative elements -->
+            <div class="absolute top-20 left-10 w-20 h-20 bg-pink-200 rounded-full opacity-20 animate-float"></div>
+            <div class="absolute top-32 right-20 w-16 h-16 bg-purple-200 rounded-full opacity-20 animate-float" style="animation-delay: 1s"></div>
+            <div class="absolute bottom-20 left-1/4 w-24 h-24 bg-blue-200 rounded-full opacity-20 animate-float" style="animation-delay: 2s"></div>
+        </section>
+
+        <!-- Photo Gallery Section -->
+        <section id="gallery" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="dancing-script text-5xl font-bold text-gray-900 mb-4">Our Gallery</h2>
+                    <p class="poppins text-lg text-gray-600 max-w-2xl mx-auto">
+                        Capturing the beautiful moments we've shared together
+                    </p>
+                </div>
+                
+                <div class="slideshow-container relative bg-white rounded-3xl overflow-hidden shadow-2xl border border-gray-100">
+                    <div class="slides-wrapper relative h-96 md:h-[500px]">
+                        <!-- Your photos will automatically load from the same folder -->
+                        <div class="slide active absolute inset-0 flex items-center justify-center bg-gradient-to-br from-pink-50 to-blue-50">
+                            <div class="text-center p-8">
+                                <img src="1.jpg" alt="Our first beautiful memory" class="w-80 h-80 mx-auto mb-6 rounded-2xl object-cover shadow-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="w-80 h-80 mx-auto mb-6 bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl flex items-center justify-center text-4xl shadow-lg" style="display:none;">📷</div>
+
+                            </div>
+                        </div>
+                        <div class="slide absolute inset-0 flex items-center justify-center bg-gradient-to-br from-purple-50 to-pink-50">
+                            <div class="text-center p-8">
+                                <img src="2.jpg" alt="A moment to treasure forever" class="w-80 h-80 mx-auto mb-6 rounded-2xl object-cover shadow-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="w-80 h-80 mx-auto mb-6 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl flex items-center justify-center text-4xl shadow-lg" style="display:none;">📷</div>
+
+                            </div>
+                        </div>
+                        <div class="slide absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
+                            <div class="text-center p-8">
+                                <img src="3.jpg" alt="Happiness captured in time" class="w-80 h-80 mx-auto mb-6 rounded-2xl object-cover shadow-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="w-80 h-80 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-purple-100 rounded-2xl flex items-center justify-center text-4xl shadow-lg" style="display:none;">📷</div>
+
+                            </div>
+                        </div>
+                        <div class="slide absolute inset-0 flex items-center justify-center bg-gradient-to-br from-rose-50 to-orange-50">
+                            <div class="text-center p-8">
+                                <img src="4.jpg" alt="Love in every frame" class="w-80 h-80 mx-auto mb-6 rounded-2xl object-cover shadow-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="w-80 h-80 mx-auto mb-6 bg-gradient-to-br from-rose-100 to-orange-100 rounded-2xl flex items-center justify-center text-4xl shadow-lg" style="display:none;">📷</div>
+
+                            </div>
+                        </div>
+                        <div class="slide absolute inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-50 to-pink-50">
+                            <div class="text-center p-8">
+                                <img src="5.jpg" alt="Our latest adventure together" class="w-80 h-80 mx-auto mb-6 rounded-2xl object-cover shadow-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="w-80 h-80 mx-auto mb-6 bg-gradient-to-br from-indigo-100 to-pink-100 rounded-2xl flex items-center justify-center text-4xl shadow-lg" style="display:none;">📷</div>
+
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide indicators -->
+                    <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-3">
+                        <div class="slide-indicator active w-4 h-4 rounded-full bg-pink-500 cursor-pointer transition-all shadow-md" onclick="goToSlide(0)"></div>
+                        <div class="slide-indicator w-4 h-4 rounded-full bg-gray-300 cursor-pointer transition-all shadow-md hover:bg-pink-400" onclick="goToSlide(1)"></div>
+                        <div class="slide-indicator w-4 h-4 rounded-full bg-gray-300 cursor-pointer transition-all shadow-md hover:bg-pink-400" onclick="goToSlide(2)"></div>
+                        <div class="slide-indicator w-4 h-4 rounded-full bg-gray-300 cursor-pointer transition-all shadow-md hover:bg-pink-400" onclick="goToSlide(3)"></div>
+                        <div class="slide-indicator w-4 h-4 rounded-full bg-gray-300 cursor-pointer transition-all shadow-md hover:bg-pink-400" onclick="goToSlide(4)"></div>
+                    </div>
+                    
+                    <!-- Navigation arrows -->
+                    <button class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 p-3 rounded-full shadow-lg transition-all" onclick="prevSlide()">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <button class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 p-3 rounded-full shadow-lg transition-all" onclick="nextSlide()">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Messages Section -->
+        <section id="messages" class="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="dancing-script text-5xl font-bold text-gray-900 mb-4">Sweet Messages</h2>
+                    <p class="poppins text-lg text-gray-600 max-w-2xl mx-auto">
+                        Little notes from my heart to yours
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Your personal messages -->
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">Thank you for being there always for me, baby.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">My intentions are pure and I want you to know that so that I am doing this to prove you how much I love you.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">Being with you feels like I'm exactly where I need to be. I just love the feeling of being with you.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">I admire you for who you are. I wish you could see yourself in my eyes so that you know how much you mean to me.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">You are worth it, always has been, always will be worth more than a billion galaxies.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">I want to spend time with you. I don't care what we do or where we are, as long as I am with you, I am happy.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">Forever loud and proud to have you, baby. No matter how big or small your achievements are I am always proud of you and you still did great! I love you</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">My goal is to make you feel the happiest woman on earth, the luckiest one.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">Meeting you was always the best thing that happened to my life. Choosing and loving you is the best decision I've ever made!</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">I promise to do my best to make you feel loved, valued, heard, important, appreciated and special as you deserve!</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">I hope you know that you heal me by just being there. I don't say it enough, but I appreciate you! You are more than enough. I couldn't ask for anyone better. I'll always be grateful that the universe gave me you!</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">Everytime I look at you I realized how blessed I am to have you in my life.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">I know I don't have too much to offer but I hope you know that I'll be there for you. You can always expect that. I will be there as you go through the highs and lows of life. You'll never be alone because you have me.</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">Sana wag kang mag sawang mahalin ako kahit sa napakagulong sitwasyon. Sana dika magsawang mahalin ako hanggang sa huli</p>
+                    </div>
+                    
+                    <div class="message-box rounded-2xl p-6 text-center bg-white shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                        <p class="text-gray-800 font-medium">I hope you know that you're the one person that I can see my future with, I want to spend my life together with you. You're the best thing that ever happened to my life. I love you, don't leave me</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 bg-white">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="dancing-script text-5xl font-bold text-gray-900 mb-8">About This Journey</h2>
+                <p class="poppins text-lg text-gray-600 leading-relaxed mb-8">
+                    This website is our beautiful connection. Every section, every word, 
+                    every moment captured here represents the love and care I have for you. 
+                    It's more than just a website - it's a digital love letter, a testament to what we mean to each other.
+                </p>
+                <div class="flex justify-center space-x-8 text-center">
+                    <div class="bg-gradient-to-br from-pink-50 to-purple-50 p-6 rounded-2xl">
+                        <div class="text-3xl mb-2">💕</div>
+                        <p class="font-semibold text-gray-800">Made with Love</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-2xl">
+                        <div class="text-3xl mb-2">✨</div>
+                        <p class="font-semibold text-gray-800">Special Moments</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-6 rounded-2xl">
+                        <div class="text-3xl mb-2">🌟</div>
+                        <p class="font-semibold text-gray-800">Forever Memories</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <div class="dancing-script text-3xl font-bold mb-4 bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
+                        LoveStory
+                    </div>
+                    <p class="poppins text-gray-400 mb-6">Created with endless love and devotion</p>
+                    <div class="flex justify-center space-x-6 mb-6">
+                        <a href="#home" class="text-gray-400 hover:text-pink-400 transition-colors">Home</a>
+                        <a href="#gallery" class="text-gray-400 hover:text-pink-400 transition-colors">Gallery</a>
+                        <a href="#messages" class="text-gray-400 hover:text-pink-400 transition-colors">Messages</a>
+                        <a href="#about" class="text-gray-400 hover:text-pink-400 transition-colors">About</a>
+                    </div>
+                    <p class="text-sm text-gray-500">© 2024 Made with 💕 for someone special</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Continue Button -->
+        <div class="py-16 text-center">
+            <button 
+                onclick="showPage4()"
+                class="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-12 py-4 rounded-full text-2xl font-semibold hover:from-pink-600 hover:to-rose-600 transform hover:scale-105 transition-all duration-300 shadow-2xl dancing-script"
+            >
+                Continue Baby 💕
+            </button>
+        </div>
+    </div>
+
+    <!-- Page 4: Long Message -->
+    <div id="page4" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="bg-white/20 backdrop-blur-lg rounded-3xl p-12 border border-white/30 shadow-2xl">
+                <h2 class="dancing-script text-5xl font-bold text-white mb-8">My Heart's Message 💌</h2>
+                
+                <!-- Your personal long message -->
+                <div class="text-white text-lg leading-relaxed poppins space-y-6">
+                    <p>Hi yang! my piyayang! my baby!</p>
+                    
+                    <p>I just want you to know that, you are my unexpected person. I met you when I don't have any interest in looking for someone, I met you when I was done finding who I want to love. You just came out of nowhere then suddenly boom! Talagang iba si kupido, sabi ko ayoko na e, pero pag pinana ka ni kupido wala ka nang magagawa.</p>
+                    
+                    <p>You don't know how much joy you are giving me everytime we talk. I wasn't looking for you but I am lucky enough to meet you! We might experience misunderstandings and random arguments, but I would prefer to resolve them countless times because my love for you is genuine, and I will choose you again and again!</p>
+                    
+                    <p>I can see my future with you, and I want that future, I want my future to be you, to be with you. I wish the world was kinder to you. I wish your past had been easier but I hope I can make your future something to look forward to. You always know how to make me laugh. Thank you for being there.</p>
+                    
+                    <p>I know sometimes I am not the best but I am trying my best, my love for you is pure and genuine. I may not be the first person you've loved but I promise I'll try my hardest to show you how much I care for you, how much you mean to me, and how it feels like to actually be loved. I love you so much! In this world full of doubt, you are the only one I am sure about.</p>
+                    
+                    <p class="dancing-script text-2xl italic">"Sa mundong magulo at nakakapagod, ikaw ang paborito kong takbuhan"</p>
+                    
+                    <p class="dancing-script text-2xl">With all my love,<br>Your devoted admirer 💕</p>
+                </div>
+                
+                <button 
+                    onclick="showPage5()"
+                    class="mt-12 bg-gradient-to-r from-pink-500 to-rose-500 text-white px-12 py-4 rounded-full text-2xl font-semibold hover:from-pink-600 hover:to-rose-600 transform hover:scale-105 transition-all duration-300 shadow-2xl dancing-script"
+                >
+                    Next 💖
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 5: The Question -->
+    <div id="page5" class="min-h-screen flex items-center justify-center p-4 hidden relative overflow-hidden">
+        <!-- Romantic background elements -->
+        <div class="absolute inset-0">
+            <div class="absolute top-20 left-10 w-32 h-32 bg-white/5 rounded-full animate-pulse"></div>
+            <div class="absolute top-40 right-20 w-24 h-24 bg-pink-300/10 rounded-full animate-bounce"></div>
+            <div class="absolute bottom-32 left-1/4 w-40 h-40 bg-white/5 rounded-full animate-pulse"></div>
+            <div class="absolute bottom-20 right-1/3 w-28 h-28 bg-blue-300/10 rounded-full animate-bounce"></div>
+        </div>
+        
+        <div class="max-w-2xl mx-auto text-center relative z-10">
+            <div class="bg-white/15 backdrop-blur-xl rounded-3xl p-12 border border-white/20 shadow-2xl">
+                <div class="mb-12">
+                    <div class="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-pink-200/20 to-blue-200/20 rounded-full flex items-center justify-center text-6xl border-4 border-white/20">
+                        💍
+                    </div>
+                    <h1 class="dancing-script text-7xl font-bold text-white mb-8 leading-tight">Can I Court You?</h1>
+                </div>
+                
+                <div class="space-y-8" id="buttonContainer">
+                    <button 
+                        id="yesButton"
+                        onclick="showResponse('yes')"
+                        class="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-6 rounded-2xl text-3xl font-semibold hover:from-green-600 hover:to-emerald-600 transform hover:scale-105 transition-all duration-300 shadow-2xl dancing-script border-2 border-white/20"
+                    >
+                        Yes
+                    </button>
+                    
+                    <button 
+                        id="noButton"
+                        onclick="moveNoButton()"
+                        class="w-full bg-gradient-to-r from-red-500 to-pink-500 text-white py-6 rounded-2xl text-3xl font-semibold hover:from-red-600 hover:to-pink-600 transform hover:scale-105 transition-all duration-300 shadow-2xl dancing-script border-2 border-white/20"
+                    >
+                        No
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Response Page -->
+    <div id="responsePage" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="max-w-2xl mx-auto text-center">
+            <div class="bg-white/20 backdrop-blur-lg rounded-3xl p-12 border border-white/30 shadow-2xl">
+                <div id="responseContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // EDIT THIS: Change the secret code here
+        const SECRET_CODE = "iloveyou";
+        
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const indicators = document.querySelectorAll('.slide-indicator');
+        let slideInterval;
+        
+        function checkCode() {
+            const input = document.getElementById('secretCode').value.toLowerCase();
+            const errorMsg = document.getElementById('errorMsg');
+            
+            if (input === SECRET_CODE) {
+                showLoadingPage();
+            } else {
+                errorMsg.classList.remove('hidden');
+                document.getElementById('secretCode').value = '';
+                setTimeout(() => {
+                    errorMsg.classList.add('hidden');
+                }, 3000);
+            }
+        }
+        
+        function showLoadingPage() {
+            document.getElementById('page1').classList.add('hidden');
+            document.getElementById('page2').classList.remove('hidden');
+            
+            // Start playing background music
+            playBackgroundMusic();
+            
+            // Create falling hearts
+            createFallingHearts();
+            
+            // Show page 3 after 3 seconds
+            setTimeout(() => {
+                document.getElementById('page2').classList.add('hidden');
+                document.getElementById('page3').classList.remove('hidden');
+                startSlideshow();
+            }, 3000);
+        }
+        
+        function playBackgroundMusic() {
+            // Create audio element for background music
+            const audio = document.createElement('audio');
+            audio.id = 'backgroundMusic';
+            audio.loop = true;
+            audio.volume = 0.3; // Set volume to 30%
+            
+            // YouTube video ID extracted from your link
+            // Note: We'll use a placeholder since we can't directly embed YouTube audio
+            // You'll need to download the audio file and place it in the same folder
+            audio.src = 'background-music.mp3'; // You'll need to add this file
+            
+            // Fallback: Try to play even if file doesn't exist
+            audio.onerror = function() {
+                console.log('Background music file not found. Please add background-music.mp3 to your folder.');
+            };
+            
+            document.body.appendChild(audio);
+            
+            // Try to play the audio
+            audio.play().catch(function(error) {
+                console.log('Audio autoplay prevented by browser. User interaction required.');
+                // Show a small play button if autoplay fails
+                showMusicButton(audio);
+            });
+        }
+        
+        function showMusicButton(audio) {
+            const musicButton = document.createElement('button');
+            musicButton.innerHTML = '🎵 Play Music';
+            musicButton.className = 'fixed top-4 right-4 bg-pink-500 text-white px-4 py-2 rounded-full shadow-lg hover:bg-pink-600 transition-all z-50';
+            musicButton.onclick = function() {
+                audio.play();
+                musicButton.style.display = 'none';
+            };
+            document.body.appendChild(musicButton);
+        }
+        
+        function createFallingHearts() {
+            const container = document.getElementById('heartsContainer');
+            const hearts = ['💕', '💖', '💗', '💝', '💘', '❤️', '💙', '💜'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    container.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 5000);
+                }, i * 100);
+            }
+        }
+        
+        function startSlideshow() {
+            slideInterval = setInterval(() => {
+                goToNextSlide();
+            }, 4000);
+        }
+        
+        function goToNextSlide() {
+            slides[currentSlide].classList.remove('active');
+            slides[currentSlide].classList.add('prev');
+            indicators[currentSlide].classList.remove('active');
+            
+            currentSlide = (currentSlide + 1) % slides.length;
+            
+            slides[currentSlide].classList.remove('prev');
+            slides[currentSlide].classList.add('active');
+            indicators[currentSlide].classList.add('active');
+        }
+        
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            indicators[currentSlide].classList.remove('active');
+            indicators[currentSlide].classList.remove('bg-pink-500');
+            indicators[currentSlide].classList.add('bg-gray-300');
+            
+            currentSlide = index;
+            
+            slides[currentSlide].classList.add('active');
+            indicators[currentSlide].classList.add('active');
+            indicators[currentSlide].classList.remove('bg-gray-300');
+            indicators[currentSlide].classList.add('bg-pink-500');
+            
+            // Reset interval
+            clearInterval(slideInterval);
+            startSlideshow();
+        }
+        
+        function nextSlide() {
+            goToSlide((currentSlide + 1) % slides.length);
+        }
+        
+        function prevSlide() {
+            goToSlide((currentSlide - 1 + slides.length) % slides.length);
+        }
+        
+        function moveNoButton() {
+            const noButton = document.getElementById('noButton');
+            const container = document.getElementById('buttonContainer');
+            
+            // Random positions within the container
+            const positions = [
+                'transform: translate(50px, -20px);',
+                'transform: translate(-50px, 20px);',
+                'transform: translate(30px, 30px);',
+                'transform: translate(-30px, -30px);',
+                'transform: translate(70px, 10px);',
+                'transform: translate(-70px, -10px);',
+                'transform: translate(0px, 40px);',
+                'transform: translate(0px, -40px);'
+            ];
+            
+            const randomPosition = positions[Math.floor(Math.random() * positions.length)];
+            noButton.style.cssText += randomPosition + ' transition: all 0.3s ease;';
+            
+            // Reset position after a short delay
+            setTimeout(() => {
+                noButton.style.transform = 'translate(0, 0)';
+            }, 1000);
+        }
+        
+        function showPage4() {
+            document.getElementById('page3').classList.add('hidden');
+            document.getElementById('page4').classList.remove('hidden');
+        }
+        
+        function showPage5() {
+            document.getElementById('page4').classList.add('hidden');
+            document.getElementById('page5').classList.remove('hidden');
+        }
+        
+        function showResponse(answer) {
+            const responsePage = document.getElementById('responsePage');
+            const responseContent = document.getElementById('responseContent');
+            
+            if (answer === 'yes') {
+                responseContent.innerHTML = `
+                    <div class="text-8xl mb-6">🎉</div>
+                    <h1 class="dancing-script text-5xl font-bold text-white mb-6">You Made Me The Happiest! 💕</h1>
+                    <p class="text-white text-xl poppins leading-relaxed">
+                        Thank you for saying yes! I promise to cherish every moment with you and show you 
+                        how much you mean to me every single day. This is just the beginning of our beautiful story together.
+                    </p>
+                    <div class="mt-8 text-4xl">💕✨🌟💖✨💕</div>
+                `;
+            } else {
+                responseContent.innerHTML = `
+                    <div class="text-8xl mb-6">🌹</div>
+                    <h1 class="dancing-script text-5xl font-bold text-white mb-6">I'll Wait For You 💕</h1>
+                    <p class="text-white text-xl poppins leading-relaxed">
+                        Take all the time you need. I'll be here, ready to show you how much you mean to me 
+                        whenever you're ready. My feelings for you won't change.
+                    </p>
+                    <div class="mt-8 text-4xl">🌹💕🌹💕🌹</div>
+                `;
+            }
+            
+            document.getElementById('page5').classList.add('hidden');
+            responsePage.classList.remove('hidden');
+        }
+        
+        // Allow Enter key to submit code
+        document.getElementById('secretCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkCode();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98747692c7c0bc4b',t:'MTc1OTI0MzA5OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
